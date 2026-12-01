@@ -238,6 +238,16 @@ class Wiffi extends IPSModule
 
         $this->UpdateFormField('use_fields', 'values', json_encode($values));
         $this->UpdateFormField('use_fields', 'rowCount', count($values));
+
+        $with_calcs = $this->HasCalculations($module_type);
+        foreach (['calculations_label', 'with_heatindex', 'with_absolute_pressure'] as $name) {
+            $this->UpdateFormField($name, 'visible', $with_calcs);
+        }
+    }
+
+    private function HasCalculations(int $module_type)
+    {
+        return in_array($module_type, [self::$WIFFI_MODULE_WZ, self::$WIFFI_MODULE_3, self::$AIRSNIFFER, self::$AIRSNIFFER_MINI]);
     }
 
     private function GetFormElements()
@@ -324,6 +334,7 @@ class Wiffi extends IPSModule
             'caption' => 'Variables',
         ];
 
+        $with_calcs = $this->HasCalculations($module_type);
         $items = [
             [
                 'name'    => 'altitude',
@@ -331,31 +342,24 @@ class Wiffi extends IPSModule
                 'caption' => 'Module altitude'
             ],
             [
+                'name'    => 'calculations_label',
                 'type'    => 'Label',
-                'caption' => 'additional Calculations'
+                'caption' => 'additional Calculations',
+                'visible' => $with_calcs,
+            ],
+            [
+                'name'    => 'with_heatindex',
+                'type'    => 'CheckBox',
+                'caption' => ' ... Heatindex (needs "temp", "feuchte")',
+                'visible' => $with_calcs,
+            ],
+            [
+                'name'    => 'with_absolute_pressure',
+                'type'    => 'CheckBox',
+                'caption' => ' ... absolute pressure (needs "baro", "temp" and the altitude)',
+                'visible' => $with_calcs,
             ],
         ];
-
-        $module_type = $this->ReadPropertyInteger('module_type');
-        switch ($module_type) {
-            case self::$WIFFI_MODULE_WZ:
-            case self::$WIFFI_MODULE_3:
-            case self::$AIRSNIFFER:
-            case self::$AIRSNIFFER_MINI:
-                $items[] = [
-                    'name'    => 'with_heatindex',
-                    'type'    => 'CheckBox',
-                    'caption' => ' ... Heatindex (needs "temp", "feuchte")'
-                ];
-                $items[] = [
-                    'name'    => 'with_absolute_pressure',
-                    'type'    => 'CheckBox',
-                    'caption' => ' ... absolute pressure (needs "baro", "temp" and the altitude)'
-                ];
-                break;
-            default:
-                break;
-        }
 
         $formElements[] = [
             'type'    => 'ExpansionPanel',

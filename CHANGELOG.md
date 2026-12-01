@@ -1,11 +1,12 @@
 # Versions-Historie
 
-- 1.14 @ 01.12.2026 08:26
+- 1.14 @ 01.12.2026 08:34
   - Fix: Wechsel des Modul-Typs im Konfigurationsformular aktualisiert die Liste der Variablen sofort (war bisher ohne Funktion)
   - Fix: AirSniffer-mini: Hitzeindex und absoluter Luftdruck wurden nicht berechnet (Hitzeindex führte zu ungültiger Konfiguration)
   - Fix: der Status „falsches Wiffi-Modul“ wird zurückgesetzt, sobald passende Daten empfangen werden
   - Fix: beim Wechsel des Modul-Typs werden alle Variablen des bisherigen Typs entfernt (z. B. blieben „pm2_5“, „IAQ_max“ stehen); selbst angelegte Variablen bleiben unberührt
   - Fix: Laufzeit (Wiffi-WZ) in ganzen Sekunden
+  - Fix: das Panel „Optionen“ (Zusatzberechnungen) passt sich beim Wechsel des Modul-Typs im Formular sofort an
   - Fix: robustere Auswertung der empfangenen Daten; Daten werden bei inaktiver bzw. fehlerhaft konfigurierter Instanz ignoriert
   - Änderung: Versions-Historie aus README.md in CHANGELOG.md verschoben
   - interne Änderungen
