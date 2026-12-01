@@ -47,7 +47,7 @@ class Wiffi extends IPSModule
 
         $varList = [];
 
-        $use_fields = json_decode($this->ReadPropertyString('use_fields'), true);
+        $use_fields = $this->GetUseFields();
         $module_type = $this->ReadPropertyInteger('module_type');
         $fieldMap = $this->getFieldMap($module_type);
         foreach ($fieldMap as $map) {
@@ -70,7 +70,8 @@ class Wiffi extends IPSModule
                 case self::$WIFFI_MODULE_WZ:
                 case self::$WIFFI_MODULE_3:
                 case self::$AIRSNIFFER:
-                    if (!(in_array('temp', $varList) && in_array('feuchte', $varList))) {
+                case self::$AIRSNIFFER_MINI:
+                    if (in_array('temp', $varList) == false || in_array('feuchte', $varList) == false) {
                         $this->SendDebug(__FUNCTION__, '"with_heatindex" needs "temp", "feuchte"', 0);
                         $r[] = $this->Translate('Heatindex needs "temp", "feuchte"');
                     }
@@ -78,7 +79,6 @@ class Wiffi extends IPSModule
                 default:
                     $this->SendDebug(__FUNCTION__, '"with_heatindex" not available for module_type ' . $module_type, 0);
                     $r[] = $this->Translate('Heatindex is not available for this module type');
-                    $status = self::$IS_INVALIDCONFIG;
                     break;
             }
         }
@@ -90,12 +90,10 @@ class Wiffi extends IPSModule
                 case self::$WIFFI_MODULE_3:
                 case self::$AIRSNIFFER:
                 case self::$AIRSNIFFER_MINI:
-                    if (!(in_array('temp', $varList) && in_array('feuchte_rel', $varList))) {
-                        $altitude = $this->ReadPropertyInteger('altitude');
-                        if (!(in_array('baro', $varList) && in_array('temp', $varList) && $altitude > 0)) {
-                            $this->SendDebug(__FUNCTION__, '"with_absolute_pressure" needs "baro", "temp" and "altitude"', 0);
-                            $r[] = $this->Translate('Absolute pressure needs "baro", "temp" and the altitude');
-                        }
+                    $altitude = $this->ReadPropertyInteger('altitude');
+                    if (in_array('baro', $varList) == false || in_array('temp', $varList) == false || $altitude <= 0) {
+                        $this->SendDebug(__FUNCTION__, '"with_absolute_pressure" needs "baro", "temp" and "altitude"', 0);
+                        $r[] = $this->Translate('Absolute pressure needs "baro", "temp" and the altitude');
                     }
                     break;
                 default:
@@ -133,7 +131,7 @@ class Wiffi extends IPSModule
 
         $varList = [];
 
-        $use_fields = json_decode($this->ReadPropertyString('use_fields'), true);
+        $use_fields = $this->GetUseFields();
         $module_type = $this->ReadPropertyInteger('module_type');
         $fieldMap = $this->getFieldMap($module_type);
         foreach ($fieldMap as $map) {
@@ -157,7 +155,6 @@ class Wiffi extends IPSModule
 
         $vpos = 80;
 
-        $module_type = $this->ReadPropertyInteger('module_type');
         $with_heatindex = $this->ReadPropertyBoolean('with_heatindex');
         $this->MaintainVariable('Heatindex', $this->Translate('Heatindex'), VARIABLETYPE_FLOAT, 'Wiffi.Heatindex', $vpos++, $with_heatindex);
 
@@ -171,11 +168,18 @@ class Wiffi extends IPSModule
         $this->MaintainVariable('Uptime', $this->Translate('Uptime'), VARIABLETYPE_INTEGER, 'Wiffi.sec', $vpos++, true);
         $this->MaintainVariable('WifiStrength', $this->Translate('wifi-signal'), VARIABLETYPE_INTEGER, 'Wiffi.Wifi', $vpos++, true);
 
+        // Variablen anderer Modul-Typen entfernen
+        $allIdents = [];
+        foreach ([self::$WIFFI_MODULE_WZ, self::$WIFFI_MODULE_3, self::$AIRSNIFFER, self::$AIRSNIFFER_MINI] as $t) {
+            foreach ($this->getFieldMap($t) as $map) {
+                $allIdents[] = $map['ident'];
+            }
+        }
         $objList = [];
         $this->findVariables($this->InstanceID, $objList);
         foreach ($objList as $obj) {
             $ident = $obj['ObjectIdent'];
-            if (!in_array($ident, $varList)) {
+            if (in_array($ident, $allIdents) && in_array($ident, $varList) == false) {
                 $this->SendDebug(__FUNCTION__, 'unregister variable: ident=' . $ident, 0);
                 $this->UnregisterVariable($ident);
             }
@@ -191,9 +195,7 @@ class Wiffi extends IPSModule
             $obj = IPS_GetObject($chldID);
             switch ($obj['ObjectType']) {
                 case OBJECTTYPE_VARIABLE:
-                    if (preg_match('#^[a-z_]+$#', $obj['ObjectIdent'], $r)) {
-                        $objList[] = $obj;
-                    }
+                    $objList[] = $obj;
                     break;
                 case OBJECTTYPE_CATEGORY:
                     $this->findVariables($chldID, $objList);
@@ -204,8 +206,15 @@ class Wiffi extends IPSModule
         }
     }
 
-    private function UpdateUseFields(int $module_type, object $use_fields)
+    private function GetUseFields()
     {
+        $use_fields = @json_decode($this->ReadPropertyString('use_fields'), true);
+        return is_array($use_fields) ? $use_fields : [];
+    }
+
+    private function UpdateUseFields(int $module_type)
+    {
+        $use_fields = $this->GetUseFields();
         $values = [];
 
         $fieldMap = $this->getFieldMap($module_type);
@@ -228,6 +237,7 @@ class Wiffi extends IPSModule
         }
 
         $this->UpdateFormField('use_fields', 'values', json_encode($values));
+        $this->UpdateFormField('use_fields', 'rowCount', count($values));
     }
 
     private function GetFormElements()
@@ -264,7 +274,7 @@ class Wiffi extends IPSModule
                     'value'   => self::$AIRSNIFFER_MINI,
                 ],
             ],
-            'onClick' => 'IPS_RequestAction(' . $this->InstanceID . ', "UpdateUseFields", "");',
+            'onChange' => 'IPS_RequestAction($id, "UpdateUseFields", $module_type);',
         ];
 
         $values = [];
@@ -391,7 +401,7 @@ class Wiffi extends IPSModule
         }
         switch ($ident) {
             case 'UpdateUseFields':
-                $this->UpdateUseFields();
+                $this->UpdateUseFields((int) $value);
                 break;
             default:
                 $this->SendDebug(__FUNCTION__, 'invalid ident ' . $ident, 0);
@@ -401,12 +411,17 @@ class Wiffi extends IPSModule
 
     public function ReceiveData($msg)
     {
-        $jmsg = json_decode($msg, true);
-        $data = $jmsg['Buffer'];
+        $jmsg = @json_decode((string) $msg, true);
+        if ($jmsg == false) {
+            $this->SendDebug(__FUNCTION__, 'unable to decode msg=' . $msg, 0);
+            return;
+        }
+        $data = (string) ($jmsg['Buffer'] ?? '');
+        $client = ($jmsg['ClientIP'] ?? '') . ':' . ($jmsg['ClientPort'] ?? '');
 
-        switch ((int) $jmsg['Type']) {
+        switch ((int) ($jmsg['Type'] ?? -1)) {
             case 0: /* Data */
-                $this->SendDebug(__FUNCTION__, $jmsg['ClientIP'] . ':' . $jmsg['ClientPort'] . ' => received: ' . $data, 0);
+                $this->SendDebug(__FUNCTION__, $client . ' => received: ' . $data, 0);
                 $rdata = $this->GetMultiBuffer('Data');
                 if (substr($data, -1) == chr(4)) {
                     $ndata = $rdata . substr($data, 0, -1);
@@ -415,17 +430,19 @@ class Wiffi extends IPSModule
                 }
                 break;
             case 1: /* Connected */
-                $this->SendDebug(__FUNCTION__, $jmsg['ClientIP'] . ':' . $jmsg['ClientPort'] . ' => connected', 0);
+                $this->SendDebug(__FUNCTION__, $client . ' => connected', 0);
                 $ndata = '';
                 break;
             case 2: /* Disconnected */
-                $this->SendDebug(__FUNCTION__, $jmsg['ClientIP'] . ':' . $jmsg['ClientPort'] . ' => disconnected', 0);
+                $this->SendDebug(__FUNCTION__, $client . ' => disconnected', 0);
                 $rdata = $this->GetMultiBuffer('Data');
                 if ($rdata != '') {
                     $rdata = str_replace(',]', ']', $rdata); //Workaround für einen Syntaxfehler beim AirSniffer, Firmware 10
-                    $jdata = json_decode($rdata, true);
-                    if ($jdata == '') {
+                    $jdata = @json_decode($rdata, true);
+                    if (is_array($jdata) == false) {
                         $this->SendDebug(__FUNCTION__, 'json_error=' . json_last_error_msg() . ', data=' . $rdata, 0);
+                    } elseif (in_array($this->GetStatus(), [IS_ACTIVE, self::$IS_MODULETYPEMISMATCH]) == false) {
+                        $this->SendDebug(__FUNCTION__, 'instance is inactive, skip', 0);
                     } else {
                         $this->ProcessData($jdata);
                     }
@@ -434,7 +451,7 @@ class Wiffi extends IPSModule
                 break;
             default:
                 $this->SendDebug(__FUNCTION__, 'unknown Type, jmsg=' . print_r($jmsg, true), 0);
-                break;
+                return;
         }
         $this->SetMultiBuffer('Data', $ndata);
     }
@@ -472,6 +489,9 @@ class Wiffi extends IPSModule
             default:
                 return;
         }
+        if ($this->GetStatus() == self::$IS_MODULETYPEMISMATCH) {
+            $this->MaintainStatus(IS_ACTIVE);
+        }
 
         // get system info
 
@@ -490,7 +510,7 @@ class Wiffi extends IPSModule
                 }
 
                 $uptime = $this->GetArrayElem($jdata, 'Systeminfo.millis_seit_reset', 0);
-                $this->SetValue('Uptime', (int) $uptime / 1000);
+                $this->SetValue('Uptime', intdiv((int) $uptime, 1000));
 
                 break;
             case self::$WIFFI_MODULE_3:
@@ -506,7 +526,7 @@ class Wiffi extends IPSModule
                 }
 
                 $uptime = $this->GetArrayElem($jdata, 'Systeminfo.sec_seit_reset', 0);
-                $this->SetValue('Uptime', $uptime);
+                $this->SetValue('Uptime', (int) $uptime);
 
                 break;
         }
@@ -517,7 +537,7 @@ class Wiffi extends IPSModule
 
         $rssi = $this->GetArrayElem($jdata, 'Systeminfo.WLAN_Signal_dBm', 0);
         if ($rssi !== 0) {
-            $this->SetValue('WifiStrength', $rssi);
+            $this->SetValue('WifiStrength', (int) $rssi);
             $rssi_ign = false;
         } else {
             $rssi_ign = true;
@@ -548,7 +568,7 @@ class Wiffi extends IPSModule
         $identS = implode(',', $identV);
         $this->SendDebug(__FUNCTION__, 'known idents=' . $identS, 0);
 
-        $use_fields = json_decode($this->ReadPropertyString('use_fields'), true);
+        $use_fields = $this->GetUseFields();
         $use_fieldsV = [];
         foreach ($use_fields as $field) {
             if ((bool) $this->GetArrayElem($field, 'use', false)) {
@@ -558,13 +578,13 @@ class Wiffi extends IPSModule
         $use_fieldsS = implode(',', $use_fieldsV);
         $this->SendDebug(__FUNCTION__, 'use fields=' . $use_fieldsS, 0);
 
-        $vars = $this->GetArrayElem($jdata, 'vars', '');
+        $vars = (array) $this->GetArrayElem($jdata, 'vars', []);
         foreach ($vars as $var) {
             $ident = $this->GetArrayElem($var, 'homematic_name', '');
             if (preg_match('#^[^_]+_(.+)$#', $ident, $r)) {
                 $ident = $r[1];
             }
-            if (!isset($var['value'])) {
+            if (isset($var['value']) == false) {
                 continue;
             }
             $value = $var['value'];
@@ -592,7 +612,7 @@ class Wiffi extends IPSModule
                     break;
             }
 
-            if (!$found && !$ign) {
+            if ($found == false && $ign == false) {
                 $this->SendDebug(__FUNCTION__, 'unknown ident "' . $ident . '", value=' . $value, 0);
                 $this->LogMessage(__FUNCTION__ . ': unknown ident ' . $ident . ', value=' . $value, KL_NOTIFY);
                 continue;
@@ -601,7 +621,7 @@ class Wiffi extends IPSModule
             foreach ($use_fields as $field) {
                 if ($ident == $this->GetArrayElem($field, 'ident', '')) {
                     $use = (bool) $this->GetArrayElem($field, 'use', false);
-                    if (!$use) {
+                    if ($use == false) {
                         $this->SendDebug(__FUNCTION__, 'ignore ident "' . $ident . '", value=' . $value, 0);
                         continue;
                     }
@@ -655,6 +675,7 @@ class Wiffi extends IPSModule
             case self::$WIFFI_MODULE_WZ:
             case self::$WIFFI_MODULE_3:
             case self::$AIRSNIFFER:
+            case self::$AIRSNIFFER_MINI:
                 $with_heatindex = $this->ReadPropertyBoolean('with_heatindex');
                 if ($with_heatindex) {
                     $temperatur = $this->GetValue('temp');
