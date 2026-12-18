@@ -21,65 +21,354 @@ trait WiffiLocalLib
     public static $AIRSNIFFER = 3;
     public static $AIRSNIFFER_MINI = 4;
 
+    // Definition der Variablenprofile des Moduls (auch Grundlage der Darstellungen)
+    private function ModuleVarProfile(string $ident)
+    {
+        switch ($ident) {
+            case 'Wiffi.MotionDetector':
+                $def = [
+                    'varType'      => VARIABLETYPE_BOOLEAN,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => false, 'Name' => $this->Translate('Off'), 'Farbe' => -1],
+                        ['Wert' => true,  'Name' => $this->Translate('On'), 'Farbe' => 0xEE0000],
+                    ],
+                ];
+                break;
+            case 'Wiffi.NoiseDetector':
+                $def = [
+                    'varType'      => VARIABLETYPE_BOOLEAN,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => false, 'Name' => $this->Translate('Off'), 'Farbe' => -1],
+                        ['Wert' => true,  'Name' => $this->Translate('On'), 'Farbe' => 0xEE0000],
+                    ],
+                ];
+                break;
+            case 'Wiffi.Azimut':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' °',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.CO2':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' ppm',
+                    'min'          => 250,
+                    'max'          => 2000,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Gauge',
+                    'associations' => [
+                        ['Wert' =>    0, 'Name' => '%d', 'Farbe' => 0x008000],
+                        ['Wert' => 1000, 'Name' => '%d', 'Farbe' => 0xFFFF00],
+                        ['Wert' => 1250, 'Name' => '%d', 'Farbe' => 0xFF8000],
+                        ['Wert' => 1300, 'Name' => '%d', 'Farbe' => 0xFF0000],
+                    ],
+                ];
+                break;
+            case 'Wiffi.CO2_Equ':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' ppm',
+                    'min'          => 0,
+                    'max'          => 5000,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.Elevation':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' °',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.IAQ':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 500,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Fog',
+                    'associations' => [
+                        ['Wert' =>   0, 'Name' => '%d', 'Farbe' => 0x00E400],
+                        ['Wert' => 50, 'Name' => '%d', 'Farbe' => 0xFFFF00],
+                        ['Wert' => 100, 'Name' => '%d', 'Farbe' => 0xFF7E00],
+                        ['Wert' => 150, 'Name' => '%d', 'Farbe' => 0xFF0000],
+                        ['Wert' => 200, 'Name' => '%d', 'Farbe' => 0x99004C],
+                        ['Wert' => 300, 'Name' => '%d', 'Farbe' => 0x595959],
+                    ],
+                ];
+                break;
+            case 'Wiffi.IAQ_note':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 500,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Fog',
+                    'associations' => [
+                        ['Wert' => 1, 'Name' => $this->Translate('very good'), 'Farbe' => 0x00E400],
+                        ['Wert' => 2, 'Name' => $this->Translate('good'), 'Farbe' => 0xFFFF00],
+                        ['Wert' => 3, 'Name' => $this->Translate('satisfactory'), 'Farbe' => 0xFF7E00],
+                        ['Wert' => 4, 'Name' => $this->Translate('marginal'), 'Farbe' => 0xFF0000],
+                        ['Wert' => 5, 'Name' => $this->Translate('worse'), 'Farbe' => 0x99004C],
+                        ['Wert' => 6, 'Name' => $this->Translate('poor'), 'Farbe' => 0x595959],
+                    ],
+                ];
+                break;
+            case 'Wiffi.min':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' m',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Clock',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.Percent':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' %',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.sec':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' s',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Clock',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.Wifi':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' dBm',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Intensity',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.absHumidity':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' g/m³',
+                    'min'          => 10,
+                    'max'          => 100,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Drops',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.Dewpoint':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' °C',
+                    'min'          => 0,
+                    'max'          => 30,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Drops',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.Heatindex':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' °C',
+                    'min'          => 0,
+                    'max'          => 100,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Temperature',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.Humidity':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' %',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Drops',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.Lux':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' lx',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Sun',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.Particles':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' µg/m³',
+                    'min'          => 0,
+                    'max'          => 100,
+                    'stepSize'     => 0,
+                    'digits'       => 2,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.Pressure':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' mbar',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.RR0':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 1,
+                    'stepSize'     => 0,
+                    'digits'       => 2,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.Temperatur':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' °C',
+                    'min'          => -10,
+                    'max'          => 30,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Temperature',
+                    'associations' => [],
+                ];
+                break;
+            case 'Wiffi.VOC':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 2,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            default:
+                $def = false;
+                break;
+        }
+        return $def;
+    }
+
+    private function ModuleVarProfileNames()
+    {
+        return [
+            'Wiffi.MotionDetector',
+            'Wiffi.NoiseDetector',
+            'Wiffi.Azimut',
+            'Wiffi.CO2',
+            'Wiffi.CO2_Equ',
+            'Wiffi.Elevation',
+            'Wiffi.IAQ',
+            'Wiffi.IAQ_note',
+            'Wiffi.min',
+            'Wiffi.Percent',
+            'Wiffi.sec',
+            'Wiffi.Wifi',
+            'Wiffi.absHumidity',
+            'Wiffi.Dewpoint',
+            'Wiffi.Heatindex',
+            'Wiffi.Humidity',
+            'Wiffi.Lux',
+            'Wiffi.Particles',
+            'Wiffi.Pressure',
+            'Wiffi.RR0',
+            'Wiffi.Temperatur',
+            'Wiffi.VOC',
+        ];
+    }
+
     private function InstallVarProfiles(bool $reInstall = false)
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
         }
 
-        $associations = [
-            ['Wert' => false, 'Name' => $this->Translate('Off'), 'Farbe' => -1],
-            ['Wert' => true,  'Name' => $this->Translate('On'), 'Farbe' => 0xEE0000],
-        ];
-        $this->CreateVarProfile('Wiffi.MotionDetector', VARIABLETYPE_BOOLEAN, '', 0, 0, 0, 0, '', $associations, $reInstall);
-        $associations = [
-            ['Wert' => false, 'Name' => $this->Translate('Off'), 'Farbe' => -1],
-            ['Wert' => true,  'Name' => $this->Translate('On'), 'Farbe' => 0xEE0000],
-        ];
-        $this->CreateVarProfile('Wiffi.NoiseDetector', VARIABLETYPE_BOOLEAN, '', 0, 0, 0, 0, '', $associations, $reInstall);
+        $idents = $this->ModuleVarProfileNames();
+        foreach ($idents as $ident) {
+            $def = $this->ModuleVarProfile($ident);
+            $this->CreateVarProfile($ident, $def['varType'], $def['suffix'], $def['min'], $def['max'], $def['stepSize'], $def['digits'], $def['icon'], $def['associations'], $reInstall);
+        }
+    }
 
-        $this->CreateVarProfile('Wiffi.Azimut', VARIABLETYPE_INTEGER, ' °', 0, 0, 0, 0, '', [], $reInstall);
-        $associations = [
-            ['Wert' =>    0, 'Name' => '%d', 'Farbe' => 0x008000],
-            ['Wert' => 1000, 'Name' => '%d', 'Farbe' => 0xFFFF00],
-            ['Wert' => 1250, 'Name' => '%d', 'Farbe' => 0xFF8000],
-            ['Wert' => 1300, 'Name' => '%d', 'Farbe' => 0xFF0000],
-        ];
-        $this->CreateVarProfile('Wiffi.CO2', VARIABLETYPE_INTEGER, ' ppm', 250, 2000, 0, 1, 'Gauge', $associations, $reInstall);
-        $this->CreateVarProfile('Wiffi.CO2_Equ', VARIABLETYPE_INTEGER, ' ppm', 0, 5000, 0, 0, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.Elevation', VARIABLETYPE_INTEGER, ' °', 0, 0, 0, 0, '', [], $reInstall);
-        $associations = [
-            ['Wert' =>   0, 'Name' => '%d', 'Farbe' => 0x00E400],
-            ['Wert' => 50, 'Name' => '%d', 'Farbe' => 0xFFFF00],
-            ['Wert' => 100, 'Name' => '%d', 'Farbe' => 0xFF7E00],
-            ['Wert' => 150, 'Name' => '%d', 'Farbe' => 0xFF0000],
-            ['Wert' => 200, 'Name' => '%d', 'Farbe' => 0x99004C],
-            ['Wert' => 300, 'Name' => '%d', 'Farbe' => 0x595959],
-        ];
-        $this->CreateVarProfile('Wiffi.IAQ', VARIABLETYPE_INTEGER, '', 0, 500, 0, 0, 'Fog', $associations, $reInstall);
-        $associations = [
-            ['Wert' => 1, 'Name' => $this->Translate('very good'), 'Farbe' => 0x00E400],
-            ['Wert' => 2, 'Name' => $this->Translate('good'), 'Farbe' => 0xFFFF00],
-            ['Wert' => 3, 'Name' => $this->Translate('satisfactory'), 'Farbe' => 0xFF7E00],
-            ['Wert' => 4, 'Name' => $this->Translate('marginal'), 'Farbe' => 0xFF0000],
-            ['Wert' => 5, 'Name' => $this->Translate('worse'), 'Farbe' => 0x99004C],
-            ['Wert' => 6, 'Name' => $this->Translate('poor'), 'Farbe' => 0x595959],
-        ];
-        $this->CreateVarProfile('Wiffi.IAQ_note', VARIABLETYPE_INTEGER, '', 0, 500, 0, 0, 'Fog', $associations, $reInstall);
-        $this->CreateVarProfile('Wiffi.min', VARIABLETYPE_INTEGER, ' m', 0, 0, 0, 0, 'Clock', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.Percent', VARIABLETYPE_INTEGER, ' %', 0, 0, 0, 0, '', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.sec', VARIABLETYPE_INTEGER, ' s', 0, 0, 0, 0, 'Clock', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.Wifi', VARIABLETYPE_INTEGER, ' dBm', 0, 0, 0, 0, 'Intensity', [], $reInstall);
-
-        $this->CreateVarProfile('Wiffi.absHumidity', VARIABLETYPE_FLOAT, ' g/m³', 10, 100, 0, 1, 'Drops', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.Dewpoint', VARIABLETYPE_FLOAT, ' °C', 0, 30, 0, 0, 'Drops', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.Heatindex', VARIABLETYPE_FLOAT, ' °C', 0, 100, 0, 0, 'Temperature', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.Humidity', VARIABLETYPE_FLOAT, ' %', 0, 0, 0, 0, 'Drops', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.Lux', VARIABLETYPE_FLOAT, ' lx', 0, 0, 0, 0, 'Sun', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.Particles', VARIABLETYPE_FLOAT, ' µg/m³', 0, 100, 0, 2, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.Pressure', VARIABLETYPE_FLOAT, ' mbar', 0, 0, 0, 0, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.RR0', VARIABLETYPE_FLOAT, '', 0, 1, 0, 2, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.Temperatur', VARIABLETYPE_FLOAT, ' °C', -10, 30, 0, 1, 'Temperature', [], $reInstall);
-        $this->CreateVarProfile('Wiffi.VOC', VARIABLETYPE_FLOAT, '', 0, 0, 0, 2, 'Gauge', [], $reInstall);
+    // Darstellung statt Variablenprofil (aufgerufen von CommonMaintainVariable(), nur wenn Darstellungen gewählt sind)
+    private function ModuleMaintainVariable(string $ident, string $profile, bool $withAction)
+    {
+        $def = $this->ModuleVarProfile($profile);
+        if ($def == false) {
+            return null;
+        }
+        return $this->VarProfile2Presentation($def, $withAction);
     }
 }

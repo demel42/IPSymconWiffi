@@ -1,6 +1,6 @@
 # IPSymconWiffi
 
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-6.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -28,7 +28,7 @@ Unterstützt werden zur Zeit die folgenden Module (in Klammern die Firmware, mit
 
 ## 2. Voraussetzungen
 
- - IP-Symcon ab Version 6.0
+ - IP-Symcon ab Version 8.0
  - eines der genannten Sensor Module, weitere können bei Bedarf und Unterstützung implementiert werden
 
 ## 3. Installation
@@ -106,10 +106,16 @@ damit schickt Wiffi minütlich die Daten sowie bei bestimmten Zuständen (Regen 
 | Hitzeindex                            | boolean  | false        | Hitzeindex berechnen |
 | absoluter Luftdruck                   | boolean  | false        | lokalen Luftdruck berechnen  |
 |                                       |          |              | |
+| Darstellungen statt Variablenprofilen | boolean  | _[1]_        | Darstellungen statt Variablenprofilen verwenden (ab Symcon 9.0) _[1]_ |
+
+_[1]_: Darstellungen statt Variablenprofilen<br>
+Die Variablen erhalten statt der Variablenprofile des Moduls (`Wiffi.*`) Darstellungen (_Wertanzeige_ mit Einheit, Nachkommastellen und ggf. Texten).
+Bei Darstellungen legt das Modul keine Variablenprofile an; vorhandene bleiben erhalten und lassen sich im Experten-Bereich mit „Nicht mehr benutzte Variablenprofile löschen“ entfernen (nur Profile, die keine Variable mehr verwendet; Verwendung z. B. in Skripten wird nicht geprüft).
+Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Eine eigene Darstellung bzw. ein eigenes Profil an einer Variable hat Vorrang. Unter Symcon < 9.0 ist die Einstellung nicht sichtbar.
 
 #### Variablenprofile
 
-Es werden folgende Variablenprofile angelegt:
+Es werden folgende Variablenprofile angelegt (nur ohne Darstellungen, siehe _[1]_):
 
 * Boolean<br>
 Wiffi.MotionnDetector,

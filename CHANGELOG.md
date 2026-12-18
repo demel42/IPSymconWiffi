@@ -1,5 +1,18 @@
 # Versions-Historie
 
+- 1.15 @ 18.12.2026 11:39
+  - Neu: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
+  - Änderung: Konfigurationsformular: Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
+  - Änderung: Variablenprofile werden erst beim Übernehmen der Konfiguration angelegt
+  - Änderung: Mindestversion Symcon 8.0
+  - update submodule CommonStubs
+    - Darstellungen statt Variablenprofilen
+    - Formular: Modul-Informationen als Dialog und auch im Debug
+    - CheckVarProfile4Value(): Texte auch ohne angelegtes Variablenprofil (Darstellungen)
+    - bestehende Instanzen behalten beim Update die Variablenprofile (über `Migrate()`)
+    - Neu: MaskSecrets() zum Ausblenden von Geheimnissen im Debug
+    - Neu: GetOAuthState(), CheckOAuthState(), ClearOAuthState()
+
 - 1.14 @ 01.12.2026 08:34
   - Fix: Wechsel des Modul-Typs im Konfigurationsformular aktualisiert die Liste der Variablen sofort (war bisher ohne Funktion)
   - Fix: AirSniffer-mini: Hitzeindex und absoluter Luftdruck wurden nicht berechnet (Hitzeindex führte zu ungültiger Konfiguration)

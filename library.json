@@ -4,9 +4,9 @@
 	"name": "Wiffi",
 	"url": "https://github.com/demel42/IPSymconWiffi",
 	"compatibility": {
-		"version": "6.2"
+		"version": "8.0"
 	},
-	"version": "1.14",
-	"build": 61,
-	"date": 1796110450
+	"version": "1.15",
+	"build": 62,
+	"date": 1797590347
 }
