@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class Wiffi extends IPSModule
+class Wiffi extends IPSModuleStrict
 {
     use Wiffi\StubsCommonLib;
     use WiffiLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class Wiffi extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -37,11 +37,14 @@ class Wiffi extends IPSModule
 
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->RequireParent('{8062CF2B-600E-41D6-AD4B-1BA66C32D6ED}');
     }
 
-    private function CheckModuleConfiguration()
+    public function GetCompatibleParents(): string
+    {
+        return '{"type": "require", "moduleIDs": ["{8062CF2B-600E-41D6-AD4B-1BA66C32D6ED}"]}';
+    }
+
+    private function CheckModuleConfiguration(): array
     {
         $r = [];
 
@@ -106,7 +109,7 @@ class Wiffi extends IPSModule
         return $r;
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -118,7 +121,7 @@ class Wiffi extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -205,7 +208,7 @@ class Wiffi extends IPSModule
         $this->MaintainStatus(IS_ACTIVE);
     }
 
-    private function findVariables($objID, &$objList)
+    private function findVariables($objID, &$objList): void
     {
         $chldIDs = IPS_GetChildrenIDs($objID);
         foreach ($chldIDs as $chldID) {
@@ -229,7 +232,7 @@ class Wiffi extends IPSModule
         return is_array($use_fields) ? $use_fields : [];
     }
 
-    private function UpdateUseFields(int $module_type)
+    private function UpdateUseFields(int $module_type): void
     {
         $use_fields = $this->GetUseFields();
         $values = [];
@@ -262,7 +265,7 @@ class Wiffi extends IPSModule
         }
     }
 
-    private function HasCalculations(int $module_type)
+    private function HasCalculations(int $module_type): bool
     {
         return in_array($module_type, [self::$WIFFI_MODULE_WZ, self::$WIFFI_MODULE_3, self::$AIRSNIFFER, self::$AIRSNIFFER_MINI]);
     }
@@ -417,7 +420,7 @@ class Wiffi extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;
@@ -432,12 +435,12 @@ class Wiffi extends IPSModule
         }
     }
 
-    public function ReceiveData($msg)
+    public function ReceiveData(string $msg): string
     {
-        $jmsg = @json_decode((string) $msg, true);
+        $jmsg = $this->DataFlowDecode($msg);
         if ($jmsg == false) {
             $this->SendDebug(__FUNCTION__, 'unable to decode msg=' . $msg, 0);
-            return;
+            return '';
         }
         $data = (string) ($jmsg['Buffer'] ?? '');
         $client = ($jmsg['ClientIP'] ?? '') . ':' . ($jmsg['ClientPort'] ?? '');
@@ -474,12 +477,14 @@ class Wiffi extends IPSModule
                 break;
             default:
                 $this->SendDebug(__FUNCTION__, 'unknown Type, jmsg=' . print_r($jmsg, true), 0);
-                return;
+                return '';
         }
         $this->SetMultiBuffer('Data', $ndata);
+
+        return '';
     }
 
-    private function ProcessData($jdata)
+    private function ProcessData($jdata): void
     {
         $this->SendDebug(__FUNCTION__, 'data=' . print_r($jdata, true), 0);
 
@@ -723,7 +728,7 @@ class Wiffi extends IPSModule
         $this->SetValue('LastUpdate', time());
     }
 
-    private function getFieldMap(int $module_type)
+    private function getFieldMap(int $module_type): array
     {
         $map_wz = [
             [
