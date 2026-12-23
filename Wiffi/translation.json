@@ -3,7 +3,7 @@
 		"de": {
 			"Wiffi": "Wiffi",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
             "Heatindex needs \"temp\", \"feuchte\"":
                 "Für den Hitzeindex werden \"temp\", \"feuchte\" benötigt",
 			"Heatindex is not available for this module type":
@@ -25,14 +25,14 @@
 			"Options": "Optionen",
 			"Module altitude": "Höhe des Modules",
 			"additional Calculations": "zusätzliche Rechenwerte",
-			" ... Heatindex (needs \"temp\", \"feuchte_rel\")":
-				" ... Hitzeindex (benötigt \"temp\", \"feuchte_rel\")",
+			" ... Heatindex (needs \"temp\", \"feuchte\")":
+				" ... Hitzeindex (benötigt \"temp\", \"feuchte\")",
 			" ... absolute pressure (needs \"baro\", \"temp\" and the altitude)":
 				" ... absoluter Luftdruck (benötigt \"baro\", \"temp\" und die Höhe)",
 
-			"__options__": "module_type",
+			"__options: module_type__": "",
 			"none": "nicht angegeben",
-			"Wiffi WZ": "Wiffi WZ",
+			"Wiffi-WZ": "Wiffi-WZ",
 			"Wiffi 3": "Wiffi 3",
 			"AirSniffer": "AirSniffer",
 			"AirSniffer-mini": "AirSniffer-mini",

@@ -257,7 +257,7 @@ class Wiffi extends IPSModuleStrict
         }
 
         $this->UpdateFormField('use_fields', 'values', json_encode($values));
-        $this->UpdateFormField('use_fields', 'rowCount', count($values));
+        $this->UpdateFormField('use_fields', 'rowCount', $this->FormRowCount($values));
 
         $with_calcs = $this->HasCalculations($module_type);
         foreach (['calculations_label', 'with_heatindex', 'with_absolute_pressure'] as $name) {
@@ -324,7 +324,7 @@ class Wiffi extends IPSModuleStrict
                     'type'     => 'List',
                     'name'     => 'use_fields',
                     'caption'  => 'available variables',
-                    'rowCount' => count($values),
+                    'rowCount' => $this->FormRowCount($values),
                     'add'      => false,
                     'delete'   => false,
                     'columns'  => [
@@ -389,6 +389,8 @@ class Wiffi extends IPSModuleStrict
 
         $formElements[] = $this->GetPresentationFormItem();
 
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements());
+
         return $formElements;
     }
 
@@ -411,7 +413,6 @@ class Wiffi extends IPSModuleStrict
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
-                $this->GetInformationFormItem(),
             ],
         ];
 
